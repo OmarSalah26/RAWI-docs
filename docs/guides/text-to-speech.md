@@ -174,7 +174,7 @@ The CLI always writes WAV. The API's `response_format` accepts:
 | `wav` (default) | 16-bit PCM, mono. OpenAI's default is mp3; Rawi's is wav. |
 | `flac` | lossless, smaller |
 | `pcm` | raw 16-bit little-endian mono samples, no header (sample rate from the model table) |
-| `mp3`, `opus`, `aac` | need [ffmpeg](../getting-started/installation.md#requirements) on the server |
+| `mp3`, `opus`, `aac` | need [ffmpeg](../getting-started/installation.md#what-you-need) on the server |
 
 ## Streaming
 
