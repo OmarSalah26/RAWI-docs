@@ -7,11 +7,11 @@ most often.
 
 ??? question "`rawi: command not found` after installing"
     `uv tool install` puts commands in `~/.local/bin`. Run `uv tool update-shell`, then open a
-    new terminal. With pipx, run `pipx ensurepath`.
+    new terminal. With pip, activate the virtual environment first.
 
 ??? question "The install fails building a package"
     Make sure you use Python 3.10 or newer (`python3 --version`). With uv, pin one explicitly:
-    `uv tool install --python 3.11 "rawi-speech @ git+https://github.com/OmarSalah26/RAWI"`.
+    `uv tool install --python 3.11 rawi-speech`.
 
 ## Downloading models
 
@@ -26,7 +26,7 @@ most often.
 
 ??? question "`needs the optional 'qwen' dependencies` (or `cohere`)"
     Reinstall with the extra:
-    `uv tool install --force "rawi-speech[qwen] @ git+https://github.com/OmarSalah26/RAWI"`.
+    `uv tool install --force "rawi-speech[qwen]"`.
 
 ??? question "A download stops or fails with `download_failed`"
     Run `rawi pull` again; finished files are not downloaded twice. Behind a corporate proxy, set

@@ -2,38 +2,41 @@
 
 <div dir="rtl" markdown>
 
-## المتطلبات
+## ما تحتاجه
 
-- macOS أو Windows أو Linux (أو Docker على أي نظام).
-- Python 3.10 أو أحدث (تنزّله أداة uv تلقائيًا).
-- مساحة للنماذج: من 110 MB إلى 4 GB لكل نموذج.
-- ffmpeg (اختياري ومستحسن) لصيغ mp3 وm4a وwebm.
+أداتان فقط على أي نظام: **uv** التي تثبّت راوي ومعه نسخة Python مناسبة، و**ffmpeg** لقراءة صيغ
+mp3 وopus وaac وm4a وwebm وكتابتها.
 
-## التثبيت على macOS
+| النظام | uv | ffmpeg |
+| --- | --- | --- |
+| macOS | `brew install uv` | `brew install ffmpeg` |
+| Linux | <code>curl -LsSf https://astral.sh/uv/install.sh &#124; sh</code> | `sudo apt-get install ffmpeg` |
+| Windows | `winget install --id=astral-sh.uv -e` | `winget install --id=Gyan.FFmpeg -e` |
 
-راوي غير منشور على PyPI بعد، لذا نثبّته مباشرة من GitHub:
+إن فضّلت pip فستحتاج Python 3.10 أو أحدث بدل uv. على Windows افتح نافذة PowerShell جديدة بعد
+تثبيت الأدوات.
 
-```bash
-brew install uv ffmpeg
-uv tool install "rawi-speech @ git+https://github.com/OmarSalah26/RAWI"
-rawi version
-```
+## تثبيت راوي
 
-على Linux استخدم `sudo apt-get install ffmpeg` وثبّت uv بالأمر
-`curl -LsSf https://astral.sh/uv/install.sh | sh`.
+الأوامر نفسها على macOS وLinux وWindows.
 
-## التثبيت على Windows
+=== "uv (مستحسن)"
 
-الخطوات نفسها: ثبّت uv و ffmpeg (و Git الذي تحتاجه uv للتثبيت من GitHub) في PowerShell، ثم أعد
-فتح PowerShell وثبّت راوي:
+    ```bash
+    uv tool install rawi-speech
+    rawi version
+    ```
 
-```powershell
-winget install --id=astral-sh.uv -e
-winget install --id=Gyan.FFmpeg -e
-winget install --id=Git.Git -e
-uv tool install "rawi-speech @ git+https://github.com/OmarSalah26/RAWI"
-rawi version
-```
+=== "pip"
+
+    ```bash
+    python3 -m venv ~/.venvs/rawi              # Windows: python -m venv ~/.venvs/rawi
+    source ~/.venvs/rawi/bin/activate          # Windows: ~/.venvs/rawi/Scripts/Activate.ps1
+    pip install rawi-speech
+    rawi version
+    ```
+
+    فعّل البيئة الافتراضية من جديد في كل نافذة طرفية جديدة.
 
 الخيار `--play` يعمل على macOS فقط؛ على Windows شغّل الملف بالأمر `start hello.wav`.
 
@@ -41,9 +44,9 @@ rawi version
 
 | الإضافة | ما تتيحه | أمر التثبيت |
 | --- | --- | --- |
-| `qwen` | النموذج `qwen3-asr` | `uv tool install --force "rawi-speech[qwen] @ git+https://github.com/OmarSalah26/RAWI"` |
-| `sirocco` | النموذج `sirocco-asr` (غير تجاري) | `uv tool install --force "rawi-speech[sirocco] @ git+https://github.com/OmarSalah26/RAWI"` |
-| `cohere` | النموذج `cohere-ar` | `uv tool install --force "rawi-speech[cohere] @ git+https://github.com/OmarSalah26/RAWI"` |
+| `qwen` | النموذج `qwen3-asr` | `uv tool install --force "rawi-speech[qwen]"` |
+| `sirocco` | النموذج `sirocco-asr` (غير تجاري) | `uv tool install --force "rawi-speech[sirocco]"` |
+| `cohere` | النموذج `cohere-ar` | `uv tool install --force "rawi-speech[cohere]"` |
 
 النموذج `cohere-ar` محمي: اقبل شروطه على
 [صفحته في Hugging Face](https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026)،
