@@ -1,0 +1,71 @@
+name: Docs site
+
+# Builds this MkDocs site and deploys it to GitHub Pages at https://omarsalah26.github.io/RAWI-docs/
+#
+# The model hub page (docs/hub.md) is generated from Rawi's model registry
+# (src/rawi/registry/models.yaml in OmarSalah26/RAWI), so every build checks out Rawi and
+# regenerates it. A daily run picks up registry changes; trigger one sooner with
+# "Run workflow" on the Actions tab.
+#
+# One-time setup: repository Settings > Pages > Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: mkdocs build --strict
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out Rawi (for the model registry)
+        uses: actions/checkout@v4
+        with:
+          repository: OmarSalah26/RAWI
+          path: _rawi
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: _rawi/uv.lock
+      - name: Regenerate the model hub page
+        run: uv run --project _rawi --python 3.11 python _rawi/hub/build.py --out _hub --docs-page docs/hub.md
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: |
+          pip install -r requirements.txt
+          mkdocs build --strict
+          cp _hub/models.json site/models.json
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

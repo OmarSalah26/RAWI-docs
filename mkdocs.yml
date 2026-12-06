@@ -1,15 +1,16 @@
 # Rawi documentation website (MkDocs + Material for MkDocs).
 #
-#   pip install -r website/requirements.txt
-#   mkdocs serve -f website/mkdocs.yml        # live preview on http://127.0.0.1:8000
-#   mkdocs build -f website/mkdocs.yml --strict   # static site in website/site/
+#   pip install -r requirements.txt
+#   mkdocs serve           # live preview on http://127.0.0.1:8000
+#   mkdocs build --strict  # static site in site/
 
 site_name: Rawi (راوي)
 site_description: Run Arabic speech models locally. Text-to-speech and speech-to-text with an OpenAI-compatible API.
-site_url: https://omarsalah26.github.io/RAWI/docs/
+site_url: https://omarsalah26.github.io/RAWI-docs/
 repo_url: https://github.com/OmarSalah26/RAWI
 repo_name: OmarSalah26/RAWI
-edit_uri: edit/main/website/docs/
+# The repo icon links to Rawi itself; "Edit this page" links to this docs repository.
+edit_uri: https://github.com/OmarSalah26/RAWI-docs/edit/main/docs/
 copyright: Apache-2.0 · Audio made by Rawi's TTS models is synthetic.
 
 docs_dir: docs

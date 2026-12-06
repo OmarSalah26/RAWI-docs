@@ -1,0 +1,8 @@
+# MkDocs build output
+site/
+# Rawi checkout and hub output used by CI to regenerate docs/hub.md
+_rawi/
+_hub/
+.DS_Store
+__pycache__/
+.venv/

@@ -47,7 +47,6 @@ tests/
 ├── server/             # API routes and the OpenAI SDK against a live server
 └── integration/        # slow: real models
 docker/                 # Dockerfile, docker-compose.yml
-website/                # this documentation site (MkDocs)
 docs/                   # internal plan and design notes
 ```
 
@@ -67,11 +66,16 @@ docs/                   # internal plan and design notes
 
 ## Working on the docs
 
+This site lives in its own repository,
+[OmarSalah26/RAWI-docs](https://github.com/OmarSalah26/RAWI-docs):
+
 ```bash
-pip install -r website/requirements.txt
-mkdocs serve -f website/mkdocs.yml            # http://127.0.0.1:8000, reloads on save
-mkdocs build -f website/mkdocs.yml --strict   # fails on broken links
+git clone https://github.com/OmarSalah26/RAWI-docs.git
+cd RAWI-docs
+pip install -r requirements.txt
+mkdocs serve            # http://127.0.0.1:8000, reloads on save
+mkdocs build --strict   # fails on broken links
 ```
 
-Pages live in `website/docs/`, and the navigation is in `website/mkdocs.yml`. If you change a
-command, an API field or a model, update the matching page in the same pull request.
+Pages live in `docs/`, and the navigation is in `mkdocs.yml`. If you change a command, an API
+field or a model in Rawi, open a matching pull request in RAWI-docs.
