@@ -76,8 +76,9 @@ another machine.
 
 ### Does it work on Windows?
 
-Yes. Install uv, ffmpeg and Git with winget, then run the same `uv tool install` command as on
-macOS; see [Installation](../getting-started/installation.md#windows). Docker and WSL 2 work too.
+Yes. Install uv and ffmpeg with winget, then run the same `uv tool install rawi-speech` as on
+macOS and Linux; see [Installation](../getting-started/installation.md#install-rawi). Docker and
+WSL 2 work too.
 
 ### Can several apps use the server at once?
 
