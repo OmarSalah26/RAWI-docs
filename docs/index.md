@@ -7,7 +7,7 @@ hide:
 
 <span class="eyebrow">Local · Open source · OpenAI-compatible</span>
 
-<h1 dir="rtl">راوي: الكلام العربي <span class="copper">على جهازك</span><span class="latin" dir="ltr">Rawi runs Arabic speech models on your own machine</span></h1>
+<h1 dir="rtl">راوي:الصوت العربي <span class="copper">على جهازك</span><span class="latin" dir="ltr">Rawi runs Arabic speech models on your own machine</span></h1>
 
 <p class="tagline">Text to speech and speech to text for Arabic, behind an OpenAI-compatible API.
 No audio leaves your computer.</p>
