@@ -1,153 +1,229 @@
 # CLI reference
 
+Everything you can do with the `rawi` command, from the first download to running the API server.
+
 ```text
-rawi [COMMAND] [ARGS] [OPTIONS]
+rawi                    the logo, a short intro and every command
+rawi --help             the same
+rawi <command> --help   one command's options
 ```
 
-Run `rawi --help` or `rawi <command> --help` for the built-in help. Every command that fails
-prints what went wrong and a `Fix:` line with the command to run, and exits with status 1.
+!!! note "Versions"
+    `rawi models` on its own and the `--task` filter arrive in the release after 0.1.1. On 0.1.1,
+    run `rawi models available` to list every model; it keeps working in every version.
 
-| Command | What it does |
+## The five commands you need
+
+| I want to… | Run |
 | --- | --- |
-| [`rawi run`](#rawi-run) | Speak text (TTS) or transcribe an audio file (STT) once |
-| [`rawi pull`](#rawi-pull) | Download a model |
-| [`rawi list`](#rawi-list) | List downloaded models |
-| [`rawi models available`](#rawi-models-available) | List every model in the library |
-| [`rawi show`](#rawi-show) | Show a model's details |
-| [`rawi rm`](#rawi-rm) | Delete a downloaded model |
-| [`rawi serve`](#rawi-serve) | Start the API server |
-| [`rawi ps`](#rawi-ps) | Show models loaded in the running server |
-| [`rawi version`](#rawi-version) | Print the version |
+| See every model I can download | `rawi models` |
+| See the models I already have | `rawi list` |
+| Download a model | `rawi pull tiny-voca-ar` |
+| Turn Arabic text into speech | `rawi run tiny-voca-ar "مرحبا بكم" -o hello.wav` |
+| Turn an audio file into text | `rawi run whisper-turbo hello.wav` |
 
-## `rawi run`
+To use Rawi from other apps (Open WebUI, the OpenAI SDKs), start the server with `rawi serve`.
+
+## Find a model
+
+### All models: `rawi models`
+
+Lists every model in the library, whether you have it or not:
 
 ```text
-rawi run MODEL [TEXT] [OPTIONS]
+$ rawi models
+NAME            TASK  SIZE    LICENSE     GATED  PULLED  DESCRIPTION
+tiny-voca-ar*   tts   115 MB  Apache-2.0  no     ✓       Tiny, fast MSA text-to-speech (CPU).
+whisper-turbo*  stt   1.6 GB  MIT         no     ✓       Whisper large-v3 turbo (faster-whisper), ungated...
+qwen3-asr       stt   4.1 GB  Apache-2.0  no             Qwen3-ASR 1.7B: more accurate than Whisper...
+...
+* default for its task   ✓ downloaded
+Download one: rawi pull <name>
 ```
 
-Runs a model once. What `TEXT` means depends on the model's task:
+How to read the table:
 
-- **TTS model**: the text to speak, in quotes, or `-f file.txt`.
-- **STT model**: the path to an audio file.
+- **TASK**: `tts` is text to speech (it speaks), `stt` is speech to text (it transcribes).
+- **`*`**: the default model for its task.
+- **PULLED `✓`**: you have already downloaded it.
+- **GATED `yes`**: you must accept the model's terms on Hugging Face and set `HF_TOKEN` first.
 
-If the model is not downloaded, `rawi run` offers to pull it (`-y` pulls without asking). If
-`rawi serve` is running on the configured host and port, the request goes to the server, which
-reuses an already loaded model. Otherwise the model runs in the CLI process.
-
-| Option | Applies to | Default | Description |
-| --- | --- | --- | --- |
-| `-o`, `--output PATH` | TTS | `speech.wav` | Where to write the WAV file |
-| `-f`, `--file PATH` | TTS | | Read the text from a UTF-8 file (instead of `TEXT`) |
-| `--voice TEXT` | TTS | model default | Voice id or name (see [voices](../guides/text-to-speech.md#voices)) |
-| `--speed FLOAT` | TTS | `1.0` | Higher is faster |
-| `--pitch FLOAT` | TTS | `0.0` | Pitch shift in semitones |
-| `--play` | TTS | off | Play the result when done (macOS `afplay`) |
-| `--language TEXT` | STT | `ar` | Language code, or `auto` to detect |
-| `--format TEXT` | STT | `text` | `text` or `json` (with language, duration, segments) |
-| `-y`, `--yes` | both | off | Pull the model without asking |
-| `--local` | both | off | Run in this process even if a server is running |
-
-Examples:
+To see only one kind, add `--task tts` or `--task stt` (short form `-t`):
 
 ```bash
-rawi run tiny-voca-ar "صباح الخير" -o morning.wav
-rawi run tiny-voca-ar -f article.txt -o article.wav --speed 1.1
-rawi run tiny-voca-ar-v2 "قصة قبل النوم" --voice sf1 --play
-rawi run whisper-turbo call.mp3 --format json > call.json
-rawi run qwen3-asr lecture.m4a --language auto --local
+rawi models --task tts      # voices only
+rawi models -t stt          # transcription models only
 ```
 
-The TTS summary line goes to standard output; warnings (for example a skipped Latin word or an
-unknown voice) go to standard error. For STT, the transcript goes to standard output and the
-timing line to standard error, so `> file.txt` captures only the text.
+`rawi models available` still works and does the same thing.
 
-## `rawi pull`
+### Downloaded models: `rawi list`
+
+Lists only the models you have, with their size and when you downloaded them:
 
 ```text
-rawi pull MODEL[:REVISION]
+$ rawi list
+NAME           TASK  SIZE    REVISION      PULLED AT
+tiny-voca-ar   tts   114 MB  a0123ed20dac  2026-12-03T04:49:06+00:00
+whisper-turbo  stt   1.6 GB  4df90f753211  2026-12-03T04:50:22+00:00
+See every model you can download: rawi models
 ```
 
-Downloads a model and its assets into `RAWI_HOME/models/<name>/`, with a progress bar. Without a
-revision, the commit pinned in the manifest is used. `:REVISION` overrides it with another commit,
-tag or branch.
+`rawi list --task tts` and `rawi list --task stt` filter it the same way.
+
+### One model in detail: `rawi show`
+
+```bash
+rawi show tiny-voca-ar-v2
+```
+
+Shows the task, voices, languages and dialects, size, license, the Hugging Face repo, whether it
+needs an extra package or a token, and whether (and where) it is downloaded. Use it to find
+**voice names** for `--voice` (see also [voices](../guides/text-to-speech.md#voices) and the
+[model hub](../hub.md)).
+
+## Download and delete
+
+### `rawi pull MODEL[:REVISION]`
 
 ```bash
 rawi pull whisper-turbo
-rawi pull tiny-voca-ar:main          # latest commit instead of the pinned one
+rawi pull tiny-voca-ar:main          # newest commit instead of the tested one
 HF_TOKEN=hf_... rawi pull cohere-ar  # gated model
 ```
 
-Pulling a model that needs an optional extra (`cohere-ar`, `qwen3-asr`, `sirocco-asr`) fails with the install
-command if the extra is missing. Pulling again re-checks the files and is quick when nothing
-changed.
-
-## `rawi list`
-
-Lists downloaded models with task, size, revision and when they were pulled.
+Downloads the model with a progress bar. Without `:REVISION`, Rawi uses the commit it was tested
+with. If the model needs an optional extra (for example `qwen3-asr` needs `rawi-speech[qwen]`),
+Rawi shows the exact install command and asks before running it:
 
 ```text
-NAME           TASK  SIZE    REVISION      PULLED AT
-tiny-voca-ar   tts   115 MB  a0123ed20dac  2026-12-03T05:12:44+00:00
-whisper-turbo  stt   1.6 GB  4df90f753211  2026-12-03T05:15:10+00:00
+? Install them now? This can take a few minutes. [y/N]
 ```
 
-## `rawi models available`
+`-y` / `--yes` answers yes for you. Pulling a model you already have is quick: Rawi only checks the
+files.
 
-Lists every model in the library (built-in plus your
-[`models.local.yaml`](../contributing/adding-a-model.md#2-try-it-locally)), with size, license,
-whether it is gated, and whether you have it. `*` marks the default model for each task.
-
-## `rawi show`
+### `rawi rm MODEL`
 
 ```bash
-rawi show MODEL
+rawi rm tiny-voca-ar      # asks first:  ? Delete tiny-voca-ar (114 MB)? [y/N]
+rawi rm tiny-voca-ar -y   # no question
 ```
 
-Prints everything Rawi knows about a model: task, engine, Hugging Face repo and pinned revision,
-languages, dialects, voices, sample rate, size, license, gating, required extra, English and
-Arabic descriptions, and whether (and where) it is downloaded.
+## Speak and transcribe: `rawi run`
 
-## `rawi rm`
+```text
+rawi run MODEL [TEXT or AUDIO FILE] [OPTIONS]
+```
+
+What the second argument means depends on the model:
+
+- **TTS model**: the text to speak, in quotes (or `-f file.txt`).
+- **STT model**: the path to an audio file (wav, mp3, m4a, ogg, flac…).
+
+If you haven't downloaded the model, `rawi run` asks first (Enter means yes):
+
+```text
+? qwen3-asr is not downloaded (4.1 GB). Pull it now? [Y/n]
+```
+
+If `rawi serve` is running, `rawi run` sends the request to the server, which keeps the model
+loaded, so it's faster. `--local` runs it in the command itself instead.
+
+### Text to speech
 
 ```bash
-rawi rm MODEL [-y]
+rawi run tiny-voca-ar "صباح الخير"                         # writes speech.wav
+rawi run tiny-voca-ar "صباح الخير" -o morning.wav --play    # choose the file, play it
+rawi run tiny-voca-ar -f article.txt -o article.wav         # read a text file
+rawi run tiny-voca-ar-v2 "قصة قبل النوم" --voice sf1 --speed 0.9
 ```
 
-Deletes a downloaded model's files after asking for confirmation (`-y` skips the question).
-
-## `rawi serve`
-
-```bash
-rawi serve [--host HOST] [--port PORT] [--keep-alive DURATION] [--device auto|cpu|mps]
-```
-
-Starts the OpenAI-compatible server. Options override the matching
-[environment variables](configuration.md). See [Running the server](../guides/server.md).
-
-| Option | Default | |
+| Option | Default | What it does |
 | --- | --- | --- |
-| `--host` | `127.0.0.1` | Bind address. Use `0.0.0.0` to accept connections from other machines |
-| `--port` | `11435` | Port |
-| `--keep-alive` | `5m` | How long a model stays loaded after its last request (`30s`, `10m`, `1h`, `0`, `-1`) |
-| `--device` | `auto` | `cpu` forces the CPU; `mps` asks for the Apple GPU (Cohere, Qwen3) |
+| `-o`, `--output PATH` | `speech.wav` | Where to write the WAV file |
+| `-f`, `--file PATH` | | Read the text from a UTF-8 file instead |
+| `--voice NAME` | model default | Voice id or name (see `rawi show MODEL`) |
+| `--speed FLOAT` | `1.0` | Higher is faster |
+| `--pitch FLOAT` | `0.0` | Pitch shift in semitones |
+| `--play` | off | Play the audio when done (macOS) |
 
-Stop it with ++ctrl+c++. Loaded models are unloaded cleanly on shutdown.
-
-## `rawi ps`
-
-Shows the models loaded in the running server: name, task, device, memory estimate, when it will
-unload, and how many requests are in flight. Exits with status 1 if no server is running.
-
-## `rawi version`
+### Speech to text
 
 ```bash
-rawi version      # rawi 0.0.1
+rawi run whisper-turbo call.mp3                           # prints the text
+rawi run whisper-turbo call.mp3 > call.txt                # save only the text
+rawi run whisper-turbo call.mp3 --format json > call.json # text, language, timings, segments
+rawi run qwen3-asr lecture.m4a --language auto
 ```
 
-## Exit codes
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--language CODE` | `ar` | Language code, or `auto` to detect it (Whisper) |
+| `--format text\|json` | `text` | Plain text, or JSON with segments and timings |
 
-| Code | Meaning |
+### Options for both
+
+| Option | What it does |
+| --- | --- |
+| `-y`, `--yes` | Download the model and install missing extras without asking |
+| `--local` | Run in this command even if a server is running |
+
+## Run the API server
+
+### `rawi serve`
+
+```bash
+rawi serve                                  # http://127.0.0.1:11435/v1
+rawi serve --host 0.0.0.0 --port 8000       # reachable from other machines
+rawi serve --keep-alive 30m --device cpu
+```
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--host` | `127.0.0.1` | Address to listen on (`0.0.0.0` for other machines) |
+| `--port` | `11435` | Port |
+| `--keep-alive` | `5m` | How long a model stays loaded after its last request (`30s`, `1h`, `0`, `-1` forever) |
+| `--device` | `auto` | `cpu`, or `mps` for the Apple GPU (Cohere, Qwen3) |
+
+Stop it with ++ctrl+c++. Each option can also be set with an environment variable (`RAWI_HOST`,
+`RAWI_PORT`, `RAWI_KEEP_ALIVE`, `RAWI_DEVICE`). The endpoints are described in the [HTTP API reference](api.md), and the variables in
+[Configuration](configuration.md). See also [Running the server](../guides/server.md).
+
+### `rawi ps`
+
+Shows the models the running server has loaded: device, memory, when each will unload and how many
+requests it is handling.
+
+## Other
+
+| Command | What it does |
+| --- | --- |
+| `rawi version` | Prints the version, for example `rawi 0.1.1` |
+
+## Questions and answers
+
+Every question has a default answer, shown in green capitals: `[Y/n]` means Enter is yes, `[y/N]`
+means Enter is no. Type `y` or `n` to choose, or press ++ctrl+d++ to cancel. Add `-y` to skip the
+questions (useful in scripts).
+
+## When something goes wrong
+
+Every error says what went wrong and the command that fixes it:
+
+```text
+Error: Unknown model 'tiny-voca'. Did you mean: tiny-voca-ar, tiny-voca-saudi, tiny-voca-ar-v2?
+Fix: rawi models
+```
+
+| Exit code | Meaning |
 | --- | --- |
 | 0 | Success |
-| 1 | A Rawi error (the message and the fix are printed), a declined prompt, or `rawi ps` without a server |
-| 2 | Invalid command-line usage (unknown option, missing argument) |
+| 1 | A Rawi error (message and fix printed), a "no" answer, or `rawi ps` with no server running |
+| 2 | Wrong command-line usage (unknown option, missing argument) |
+
+!!! tip "`rawi` shows no logo, or an old version?"
+    Another copy of Rawi is first on your `PATH` (for
+    example in a conda environment). Run `which rawi` to see which one runs, then remove the old
+    one with `pip uninstall rawi-speech` in that environment. More in
+    [Troubleshooting](../help/troubleshooting.md).

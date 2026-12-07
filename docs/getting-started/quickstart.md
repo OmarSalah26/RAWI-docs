@@ -114,13 +114,29 @@ rawi ps
 Models unload after 5 minutes without requests. Change that with `--keep-alive` or
 [`RAWI_KEEP_ALIVE`](../reference/configuration.md).
 
-## 4. Explore
+## 4. See the models
+
+Two commands answer "what can I use?":
+
+| Question | Command |
+| --- | --- |
+| Which models can I download? | `rawi models` |
+| Which ones do I already have? | `rawi list` |
+| What voices and languages does one have? | `rawi show <model>` |
 
 ```bash
-rawi models available     # every model Rawi knows, downloaded or not
-rawi list                 # models you have downloaded
+rawi models               # every model: * = default, ✓ = downloaded
+rawi models --task tts    # only voices (text to speech)
+rawi models --task stt    # only transcription (speech to text)
+rawi list                 # the models you have downloaded
 rawi show supertonic-3    # details: voices, license, size, languages
 ```
+
+!!! note
+    On Rawi 0.1.1, use `rawi models available` instead of `rawi models` (it works in every
+    version). The `--task` filter comes with the next release.
+
+Every command is explained in the [CLI reference](../reference/cli.md).
 
 Try a different voice:
 

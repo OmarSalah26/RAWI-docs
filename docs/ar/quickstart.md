@@ -155,11 +155,14 @@ docker compose -f docker/docker-compose.yml --profile webui up -d
 
 | الأمر | الوظيفة |
 | --- | --- |
-| `rawi models available` | كل النماذج المتاحة |
+| `rawi models` | كل النماذج التي يمكنك تنزيلها (`*` الافتراضي، `✓` منزَّل) |
+| `rawi models --task tts` | نماذج تحويل النص إلى كلام فقط (`--task stt` للتفريغ النصي) |
 | `rawi list` | النماذج التي نزّلتها |
 | `rawi show <model>` | تفاصيل نموذج: الأصوات والترخيص والحجم |
 | `rawi ps` | النماذج المحمّلة في الخادم |
 | `rawi rm <model>` | حذف نموذج |
+
+في الإصدار 0.1.1 استخدم `rawi models available` بدلًا من `rawi models`.
 
 المرجع الكامل بالإنجليزية: [الأوامر](../reference/cli.md)، [الواجهة البرمجية](../reference/api.md)،
 [الإعدادات](../reference/configuration.md)، [حل المشكلات](../help/troubleshooting.md).
